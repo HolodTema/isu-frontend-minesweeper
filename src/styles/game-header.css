@@ -37,3 +37,10 @@
     user-select: none;
     caret-color: transparent;
 }
+
+.game-header__game-status {
+    font-size: 20px;
+    color: #707070;
+    text-align: center;
+    margin-top: 16px;
+}

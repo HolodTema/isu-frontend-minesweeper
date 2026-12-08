@@ -1,0 +1,120 @@
+
+.game-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+}
+
+.game-field__row {
+    display: flex;
+    gap: 8px;
+}
+
+.game-field__cell {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #707070;
+    user-select: none;
+    caret-color: transparent;
+    padding: 4px;
+}
+
+.game-field__cell[data-type="closed"] {
+    background-image: none;
+    background-color: #BBBBBB;
+}
+
+.game-field__cell[data-type="empty"] {
+    background-image: none;
+    background-color: white;
+}
+
+.game-field__cell[data-type="bomb"] {
+    background-image: url("/images/ic_bomb.svg");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #C42828;
+}
+
+.game-field__cell[data-type="flag"] {
+    background-image: url("/images/ic_flag.svg");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: white;
+}
+
+.game-field__cell[data-type="1"] {
+    background-image: none;
+    background-color: white;
+    color: blue;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="2"] {
+    background-image: none;
+    background-color: white;
+    color: green;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="3"] {
+    background-image: none;
+    background-color: white;
+    color: #bda100;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="4"] {
+    background-image: none;
+    background-color: white;
+    color: #ff4d00;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="5"] {
+    background-image: none;
+    background-color: white;
+    color: #ff0000;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="6"] {
+    background-image: none;
+    background-color: white;
+    color: #b10000;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="7"] {
+    background-image: none;
+    background-color: white;
+    color: #800000;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
+
+.game-field__cell[data-type="8"] {
+    background-image: none;
+    background-color: white;
+    color: #4a0000;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+}
