@@ -1,6 +1,5 @@
 import { CellState, CellType, GameState } from './const.js';
-import { generateBombs } from './generateBombs.js';
-import { setGameStateGameOver, setGameStateInProgress, setGameStateVictory } from './gameStateHandlers.js';
+import {GameEvent, sendGameEvent} from "./gameEvent";
 
 export function onCellClicked(event, rowIndex, columnIndex) {
     if (event.button === 0) {
@@ -15,12 +14,10 @@ export function onCellClicked(event, rowIndex, columnIndex) {
 
 export function handleCellOpen(rowIndex, columnIndex) {
     if (game.state === GameState.IDLE) {
-        generateBombs(rowIndex, columnIndex);
-        setGameStateInProgress();
-        makeTurnOpenField(rowIndex, columnIndex);
+        sendGameEvent(GameEvent.START, { rowIndex, columnIndex });
     }
     else if (game.state === GameState.IN_PROGRESS) {
-        makeTurnOpenField(rowIndex, columnIndex)
+        sendGameEvent(GameEvent.STEP, { rowIndex, columnIndex, action: 'open' });
     }
 }
 
@@ -28,7 +25,7 @@ export function handleCellFlag(rowIndex, columnIndex) {
     if (game.state !== GameState.IN_PROGRESS) {
         return;
     }
-    makeTurnSetFlag(rowIndex, columnIndex);
+    sendGameEvent(GameEvent.STEP, { rowIndex, columnIndex, action: 'flag' });
 }
 
 export function makeTurnOpenField(rowIndex, columnIndex) {
@@ -88,5 +85,4 @@ export function makeTurnSetFlag(rowIndex, columnIndex) {
         cell.state = CellState.CLOSED
         cell.element.dataset.state = CellState.CLOSED;
     }
-
 }
