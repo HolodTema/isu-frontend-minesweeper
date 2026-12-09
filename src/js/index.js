@@ -3,19 +3,45 @@
     function onCellClicked(event, rowIndex, columnIndex) {
         if (event.button === 0) {
             // левая кнопка мыши, открываем ячейку
-            if (game.state === GameState.IDLE) {
-                generateBombs(rowIndex, columnIndex);
-                setGameStateInProgress();
-                makeTurnOpenField(rowIndex, columnIndex);
-            }
-            else if (game.state === GameState.IN_PROGRESS) {
-                makeTurnOpenField(rowIndex, columnIndex)
-            }
+            handleCellOpen(rowIndex, columnIndex);
         }
-        if (event.button === 2 && game.state === GameState.IN_PROGRESS) {
+        if (event.button === 2) {
             // правая кнопка мыши, ставим флаг
-            makeTurnSetFlag(rowIndex, columnIndex);
+            handleCellFlag(rowIndex, columnIndex);
         }
+    }
+
+    function handleCellOpen(rowIndex, columnIndex) {
+        if (game.state === GameState.IDLE) {
+            generateBombs(rowIndex, columnIndex);
+            setGameStateInProgress();
+            makeTurnOpenField(rowIndex, columnIndex);
+        }
+        else if (game.state === GameState.IN_PROGRESS) {
+            makeTurnOpenField(rowIndex, columnIndex)
+        }
+    }
+
+    function handleCellFlag(rowIndex, columnIndex) {
+        if (game.state !== GameState.IN_PROGRESS) {
+            return;
+        }
+        makeTurnSetFlag(rowIndex, columnIndex);
+    }
+
+    function setCellKeyboardFocus(rowIndex, columnIndex) {
+        rowIndex = Math.max(0, Math.min(11, rowIndex));
+        columnIndex = Math.max(0, Math.min(11, columnIndex));
+
+        const oldCell = game.field[game.keyboardRowIndex][game.keyboardColumnIndex];
+        if (oldCell) {
+            oldCell.element.classList.remove('game-field__cell--focused');
+        }
+
+        game.keyboardRowIndex = rowIndex;
+        game.keyboardColumnIndex = columnIndex;
+
+        game.field[rowIndex][columnIndex].element.classList.add('game-field__cell--focused');
     }
 
     function generateBombs(busyRowIndex, busyColumnIndex) {
@@ -243,6 +269,7 @@
         stopTimer();
         hideTimer();
         hideButtonNewGame();
+        setCellKeyboardFocus(0, 0);
         const textGameStatus = document.querySelector('.game-header__game-status');
         textGameStatus.textContent = 'Click to any cell to start the game!';
 
@@ -344,7 +371,9 @@
         amountBombs: 15,
         amountOpenedCells: 0,
         timerSeconds: 0,
-        timerCallbackId: null
+        timerCallbackId: null,
+        keyboardRowIndex: 0,
+        keyboardColumnIndex: 0
     };
 
     const buttonNewGame = document.querySelector('.game-header__button-new-game');
@@ -357,5 +386,40 @@
     document.addEventListener('contextmenu', (e) => {
         e.preventDefault();
     });
+
+    document.addEventListener('keydown', (e) => {
+        // по нажатию клавиш ставим preventDefault()
+        // потому что по умолчанию нажатия на стрелки или пробел может вызвать
+        // скроллинг на странице. А нам скроллить нечего, у нас клавиши для управления
+        // игрой
+        switch (e.key) {
+            case 'ArrowUp':
+                e.preventDefault();
+                setCellKeyboardFocus(game.keyboardRowIndex - 1, game.keyboardColumnIndex);
+                break;
+            case 'ArrowDown':
+                e.preventDefault();
+                setCellKeyboardFocus(game.keyboardRowIndex + 1, game.keyboardColumnIndex);
+                break;
+            case 'ArrowLeft':
+                e.preventDefault();
+                setCellKeyboardFocus(game.keyboardRowIndex, game.keyboardColumnIndex - 1);
+                break;
+            case 'ArrowRight':
+                e.preventDefault();
+                setCellKeyboardFocus(game.keyboardRowIndex, game.keyboardColumnIndex + 1);
+                break;
+            case ' ':
+            case 'Enter':
+                e.preventDefault();
+                if (e.ctrlKey || e.metaKey) {
+                    handleCellFlag(game.keyboardRowIndex, game.keyboardColumnIndex);
+                } else {
+                    handleCellOpen(game.keyboardRowIndex, game.keyboardColumnIndex);
+                }
+                break;
+        }
+    });
+    setCellKeyboardFocus(0, 0);
 })();
 

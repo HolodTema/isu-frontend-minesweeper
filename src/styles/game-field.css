@@ -16,10 +16,14 @@
 .game-field__cell {
     width: 32px;
     height: 32px;
-    border: 1px solid #707070;
+    border: 2px solid #bababa;
     user-select: none;
     caret-color: transparent;
     padding: 4px;
+}
+
+.game-field__cell--focused {
+    border: 2px solid #ff0000;
 }
 
 .game-field__cell[data-state="closed"] {
