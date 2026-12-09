@@ -22,25 +22,12 @@
     padding: 4px;
 }
 
-.game-field__cell[data-type="closed"] {
+.game-field__cell[data-state="closed"] {
     background-image: none;
     background-color: #BBBBBB;
 }
 
-.game-field__cell[data-type="empty"] {
-    background-image: none;
-    background-color: white;
-}
-
-.game-field__cell[data-type="bomb"] {
-    background-image: url("/images/ic_bomb.svg");
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: #C42828;
-}
-
-.game-field__cell[data-type="flag"] {
+.game-field__cell[data-state="flag"] {
     background-image: url("/images/ic_flag.svg");
     background-size: contain;
     background-position: center;
@@ -48,7 +35,20 @@
     background-color: white;
 }
 
-.game-field__cell[data-type="1"] {
+.game-field__cell[data-state="opened"][data-type="empty"] {
+    background-image: none;
+    background-color: white;
+}
+
+.game-field__cell[data-state="opened"][data-type="bomb"] {
+    background-image: url("/images/ic_bomb.svg");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #C42828;
+}
+
+.game-field__cell[data-state="opened"][data-type="1"] {
     background-image: none;
     background-color: white;
     color: blue;
@@ -57,7 +57,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="2"] {
+.game-field__cell[data-state="opened"][data-type="2"] {
     background-image: none;
     background-color: white;
     color: green;
@@ -66,7 +66,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="3"] {
+.game-field__cell[data-state="opened"][data-type="3"] {
     background-image: none;
     background-color: white;
     color: #bda100;
@@ -75,7 +75,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="4"] {
+.game-field__cell[data-state="opened"][data-type="4"] {
     background-image: none;
     background-color: white;
     color: #ff4d00;
@@ -84,7 +84,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="5"] {
+.game-field__cell[data-state="opened"][data-type="5"] {
     background-image: none;
     background-color: white;
     color: #ff0000;
@@ -93,7 +93,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="6"] {
+.game-field__cell[data-state="opened"][data-type="6"] {
     background-image: none;
     background-color: white;
     color: #b10000;
@@ -102,7 +102,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="7"] {
+.game-field__cell[data-state="opened"][data-type="7"] {
     background-image: none;
     background-color: white;
     color: #800000;
@@ -111,7 +111,7 @@
     text-align: center;
 }
 
-.game-field__cell[data-type="8"] {
+.game-field__cell[data-state="opened"][data-type="8"] {
     background-image: none;
     background-color: white;
     color: #4a0000;
