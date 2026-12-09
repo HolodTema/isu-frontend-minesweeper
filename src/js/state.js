@@ -1,5 +1,5 @@
 import { GameState } from './const';
-import { buildFieldArrayFromDOM } from './field.js';
+import { buildFieldArrayFromDOM } from './gameField.js';
 
 // сейчас я храню состояние игры как поля объекта window. Возможно, позже,
 // переделаю на хранение в local storage
