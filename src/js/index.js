@@ -1,13 +1,20 @@
 (function() {
 
     function onCellClicked(event, rowIndex, columnIndex) {
-        if (game.state === GameState.IDLE) {
-            generateBombs(rowIndex, columnIndex);
-            setGameStateInProgress();
-            makeTurnOpenField(rowIndex, columnIndex, true);
+        if (event.button === 0) {
+            // левая кнопка мыши, открываем ячейку
+            if (game.state === GameState.IDLE) {
+                generateBombs(rowIndex, columnIndex);
+                setGameStateInProgress();
+                makeTurnOpenField(rowIndex, columnIndex);
+            }
+            else if (game.state === GameState.IN_PROGRESS) {
+                makeTurnOpenField(rowIndex, columnIndex)
+            }
         }
-        else if (game.state === GameState.IN_PROGRESS) {
-            makeTurnOpenField(rowIndex, columnIndex, true)
+        if (event.button === 2 && game.state === GameState.IN_PROGRESS) {
+            // правая кнопка мыши, ставим флаг
+            makeTurnSetFlag(rowIndex, columnIndex);
         }
     }
 
@@ -23,7 +30,7 @@
         }
 
         const setBombCoords = new Set()
-        while (setBombCoords.size < 30) {
+        while (setBombCoords.size < game.amountBombs) {
             const randomIndex = Math.floor(Math.random() * 143)
             setBombCoords.add(cellCoords[randomIndex]);
         }
@@ -91,7 +98,7 @@
         }
     }
 
-    function makeTurnOpenField(rowIndex, columnIndex, firstRecursiveCall = false) {
+    function makeTurnOpenField(rowIndex, columnIndex) {
         console.log('makeTurnOpenField', rowIndex, columnIndex);
         if (rowIndex < 0 || rowIndex > 11 || columnIndex < 0 || columnIndex > 11) {
             return;
@@ -101,9 +108,7 @@
             return;
         }
         if (cell.type === CellType.BOMB) {
-            if (firstRecursiveCall) {
-                setGameStateGameOver();
-            }
+            setGameStateGameOver();
             return;
         }
         else {
@@ -114,6 +119,14 @@
             }
             cell.state = CellState.OPENED;
             cell.element.dataset.state = CellState.OPENED;
+            game.amountOpenedCells++;
+
+            // проверка условия на победу
+            // что число открытых ячеек = числу всех ячеек минус число всех бомб
+            if (game.amountOpenedCells === 144 - game.amountBombs) {
+                setGameStateVictory();
+                return;
+            }
 
             if (cell.type === CellType.EMPTY) {
                 const neighborRowIndices = [rowIndex-1, rowIndex, rowIndex+1];
@@ -128,6 +141,22 @@
                 }
             }
         }
+    }
+
+    function makeTurnSetFlag(rowIndex, columnIndex) {
+        const cell = game.field[rowIndex][columnIndex];
+        if (cell.state === CellState.OPENED) {
+            return;
+        }
+        else if (cell.state === CellState.CLOSED) {
+            cell.state = CellState.FLAG
+            cell.element.dataset.state = CellState.FLAG;
+        }
+        else if (cell.state === CellState.FLAG) {
+            cell.state = CellState.CLOSED
+            cell.element.dataset.state = CellState.CLOSED;
+        }
+
     }
 
     function buildFieldArrayFromDOM() {
@@ -148,7 +177,7 @@
                 // а не просто ссылки на переменные после цикла, которые равны 12
                 const r = rowIndex;
                 const c = columnIndex;
-                cell.addEventListener('click', (event) => {
+                cell.addEventListener('mouseup', (event) => {
                     onCellClicked(event, r, c);
                 });
                 rowCells.push({
@@ -210,6 +239,8 @@
 
     function setGameStateIdle() {
         game.state = GameState.IDLE;
+        game.amountOpenedCells = 0;
+        stopTimer();
         hideTimer();
         hideButtonNewGame();
         const textGameStatus = document.querySelector('.game-header__game-status');
@@ -219,10 +250,11 @@
             for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
                 const cell = game.field[rowIndex][columnIndex];
                 cell.type = CellType.EMPTY;
-                cell.element.datasettype = CellType.EMPTY;
+                cell.element.dataset.type = CellType.EMPTY;
                 cell.state = CellState.CLOSED;
                 cell.element.dataset.state = CellState.CLOSED;
                 cell.element.textContent = '';
+                cell.amountNearBombs = 0;
             }
         }
     }
@@ -243,10 +275,10 @@
     function stopTimer() {
         const callbackId = window.game.timerCallbackId
         if (callbackId === null) {
-            console.error('Error: unable to stop timer. Callback function id is null');
             return;
         }
         clearInterval(callbackId);
+        window.game.timerCallbackId = null;
     }
 
     function showTimer() {
@@ -309,8 +341,7 @@
     window.game = {
         state: GameState.IDLE,
         field: buildFieldArrayFromDOM(),
-        amountBombs: 30,
-        amountFlags: 0,
+        amountBombs: 15,
         amountOpenedCells: 0,
         timerSeconds: 0,
         timerCallbackId: null
@@ -320,5 +351,11 @@
     buttonNewGame.addEventListener('click', () => {
         setGameStateIdle();
     })
+
+    // у нас правой кнопкой мыши происходит постановка флага на ячейку, поэтому
+    // контекстные меню не нужны
+    document.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+    });
 })();
 
