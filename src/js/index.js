@@ -97,7 +97,7 @@
             return;
         }
         const cell = game.field[rowIndex][columnIndex];
-        if (cell.state === CellState.OPENED) {
+        if (cell.state === CellState.OPENED || cell.state === CellState.FLAG) {
             return;
         }
         if (cell.type === CellType.BOMB) {
@@ -115,14 +115,16 @@
             cell.state = CellState.OPENED;
             cell.element.dataset.state = CellState.OPENED;
 
-            const neighborRowIndices = [rowIndex-1, rowIndex, rowIndex+1];
-            const neighborColumnIndices = [columnIndex-1, columnIndex, columnIndex+1];
-            for (let neighborRowIndex of neighborRowIndices) {
-                for (let neighborColumnIndex of neighborColumnIndices) {
-                    if (neighborRowIndex === rowIndex && neighborColumnIndex === columnIndex) {
-                        continue;
+            if (cell.type === CellType.EMPTY) {
+                const neighborRowIndices = [rowIndex-1, rowIndex, rowIndex+1];
+                const neighborColumnIndices = [columnIndex-1, columnIndex, columnIndex+1];
+                for (let neighborRowIndex of neighborRowIndices) {
+                    for (let neighborColumnIndex of neighborColumnIndices) {
+                        if (neighborRowIndex === rowIndex && neighborColumnIndex === columnIndex) {
+                            continue;
+                        }
+                        makeTurnOpenField(neighborRowIndex, neighborColumnIndex);
                     }
-                    makeTurnOpenField(neighborRowIndex, neighborColumnIndex);
                 }
             }
         }
