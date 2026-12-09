@@ -37,7 +37,7 @@ export function makeTurnOpenField(rowIndex, columnIndex) {
         return;
     }
     if (cell.type === CellType.BOMB) {
-        setGameStateGameOver();
+        sendGameEvent(GameEvent.END, { result: 'game-over' })
         return;
     }
     else {
@@ -53,7 +53,7 @@ export function makeTurnOpenField(rowIndex, columnIndex) {
         // проверка условия на победу
         // что число открытых ячеек = числу всех ячеек минус число всех бомб
         if (game.amountOpenedCells === 144 - game.amountBombs) {
-            setGameStateVictory();
+            sendGameEvent(GameEvent.END, { result: 'victory' })
             return;
         }
 

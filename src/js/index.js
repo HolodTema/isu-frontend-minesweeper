@@ -2,12 +2,14 @@ import './state.js';
 import { GameState } from './const.js';
 import { handleCellFlag, handleCellOpen } from './turnHandlers.js';
 import { setCellKeyboardFocus } from './gameField.js';
-import { setGameStateIdle } from './gameStateHandlers.js';
+import { GameEvent, registerGameEventListeners, sendGameEvent } from "./gameEvent";
 
 (function() {
+    registerGameEventListeners();
+
     const buttonNewGame = document.querySelector('.game-header__button-new-game');
     buttonNewGame.addEventListener('click', () => {
-        setGameStateIdle();
+        sendGameEvent(GameEvent.RESET);
     })
 
     // у нас правой кнопкой мыши происходит постановка флага на ячейку, поэтому
