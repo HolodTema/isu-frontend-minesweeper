@@ -1,9 +1,13 @@
 (function() {
 
     function onCellClicked(event, rowIndex, columnIndex) {
-        if (window.game.state === GameState.IDLE) {
+        if (game.state === GameState.IDLE) {
             generateBombs(rowIndex, columnIndex);
             setGameStateInProgress();
+            makeTurnOpenField(rowIndex, columnIndex, true);
+        }
+        else if (game.state === GameState.IN_PROGRESS) {
+            makeTurnOpenField(rowIndex, columnIndex, true)
         }
     }
 
@@ -32,7 +36,7 @@
             const neighborColumnIndices = [bombColumnIndex-1, bombColumnIndex, bombColumnIndex+1];
             for (let neighborRowIndex of neighborRowIndices) {
                 for (let neighborColumnIndex of neighborColumnIndices) {
-                    if (neighborRowIndex < 0 || neighborRowIndex > 11 || neighborColumnIndex < 0 || neighborColumnIndex >= 11) {
+                    if (neighborRowIndex < 0 || neighborRowIndex > 11 || neighborColumnIndex < 0 || neighborColumnIndex > 11) {
                         continue;
                     }
                     if (neighborRowIndex === bombRowIndex && neighborColumnIndex === bombColumnIndex) {
@@ -87,6 +91,43 @@
         }
     }
 
+    function makeTurnOpenField(rowIndex, columnIndex, firstRecursiveCall = false) {
+        console.log('makeTurnOpenField', rowIndex, columnIndex);
+        if (rowIndex < 0 || rowIndex > 11 || columnIndex < 0 || columnIndex > 11) {
+            return;
+        }
+        const cell = game.field[rowIndex][columnIndex];
+        if (cell.state === CellState.OPENED) {
+            return;
+        }
+        if (cell.type === CellType.BOMB) {
+            if (firstRecursiveCall) {
+                setGameStateGameOver();
+            }
+            return;
+        }
+        else {
+            if (cell.type !== CellType.EMPTY) {
+                // тут мы знаем, что наша ячейка не пустая и не бомба.
+                // то есть тут 100% наша ячейка - число от 1 до 8. И надо это число показать текстом
+                cell.element.textContent = cell.type;
+            }
+            cell.state = CellState.OPENED;
+            cell.element.dataset.state = CellState.OPENED;
+
+            const neighborRowIndices = [rowIndex-1, rowIndex, rowIndex+1];
+            const neighborColumnIndices = [columnIndex-1, columnIndex, columnIndex+1];
+            for (let neighborRowIndex of neighborRowIndices) {
+                for (let neighborColumnIndex of neighborColumnIndices) {
+                    if (neighborRowIndex === rowIndex && neighborColumnIndex === columnIndex) {
+                        continue;
+                    }
+                    makeTurnOpenField(neighborRowIndex, neighborColumnIndex);
+                }
+            }
+        }
+    }
+
     function buildFieldArrayFromDOM() {
         const field = [];
         const listRows = document.querySelectorAll('.game-field__row');
@@ -99,8 +140,14 @@
 
             let columnIndex = 0;
             for (let cell of listCells) {
+                // у нас стрелочная функция внутри addEventListener() в коде ниже - это замыкание
+                // чтобы замыкание захватывало переменные rowIndex и columnIndex не по ссылке,
+                // а по значению, делаем так. Чтобы мы передавали в параметры колбэка текущие индексы строки и столбца,
+                // а не просто ссылки на переменные после цикла, которые равны 12
+                const r = rowIndex;
+                const c = columnIndex;
                 cell.addEventListener('click', (event) => {
-                    onCellClicked(event, rowIndex, columnIndex);
+                    onCellClicked(event, r, c);
                 });
                 rowCells.push({
                     rowIndex: rowIndex,
@@ -119,30 +166,63 @@
     }
 
     function setGameStateInProgress() {
-        window.game.state = GameState.IN_PROGRESS;
+        game.state = GameState.IN_PROGRESS;
         showTimer();
         startTimer();
+        showButtonNewGame();
         const textGameStatus = document.querySelector('.game-header__game-status');
         textGameStatus.textContent = 'Try not to die of bombs!';
     }
 
     function setGameStateVictory() {
+        game.state = GameState.VICTORY;
         stopTimer();
-
+        showButtonNewGame();
         const textGameStatus = document.querySelector('.game-header__game-status');
         textGameStatus.textContent = 'Victory!';
+
+        for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
+            for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+                const cell = game.field[rowIndex][columnIndex];
+                cell.state = CellState.OPENED;
+                cell.element.dataset.state = CellState.OPENED;
+            }
+        }
     }
 
     function setGameStateGameOver() {
+        game.state = GameState.GAME_OVER;
         stopTimer();
+        showButtonNewGame();
         const textGameStatus = document.querySelector('.game-header__game-status');
         textGameStatus.textContent = 'Game Over!';
+
+        for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
+            for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+                const cell = game.field[rowIndex][columnIndex];
+                cell.state = CellState.OPENED;
+                cell.element.dataset.state = CellState.OPENED;
+            }
+        }
     }
 
     function setGameStateIdle() {
+        game.state = GameState.IDLE;
         hideTimer();
+        hideButtonNewGame();
         const textGameStatus = document.querySelector('.game-header__game-status');
         textGameStatus.textContent = 'Click to any cell to start the game!';
+
+        for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
+            for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+                const cell = game.field[rowIndex][columnIndex];
+                cell.type = CellType.EMPTY;
+                cell.element.datasettype = CellType.EMPTY;
+                cell.state = CellState.CLOSED;
+                cell.element.dataset.state = CellState.CLOSED;
+                cell.element.textContent = '';
+            }
+        }
     }
 
     function startTimer() {
@@ -175,6 +255,16 @@
     function hideTimer() {
         const textTimer = document.querySelector('.game-header__timer');
         textTimer.classList.remove('game-header__timer--visible');
+    }
+
+    function showButtonNewGame() {
+        const buttonNewGame = document.querySelector('.game-header__button-new-game');
+        buttonNewGame.classList.add('game-header__button-new-game--visible');
+    }
+
+    function hideButtonNewGame() {
+        const buttonNewGame = document.querySelector('.game-header__button-new-game');
+        buttonNewGame.classList.remove('game-header__button-new-game--visible');
     }
 
     // Вообще, я программирую Android Kotlin приложения, и там для состояний экрана
@@ -212,7 +302,7 @@
 
     // сейчас я храню состояние игры как поля объекта window. Возможно, позже,
     // переделаю на хранение в local storage
-
+    //
     // объект состояния игры
     window.game = {
         state: GameState.IDLE,
@@ -226,7 +316,7 @@
 
     const buttonNewGame = document.querySelector('.game-header__button-new-game');
     buttonNewGame.addEventListener('click', () => {
-        setGameStateInProgress();
+        setGameStateIdle();
     })
 })();
 
