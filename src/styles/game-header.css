@@ -12,9 +12,9 @@
 .game-header__control-panel {
     margin-top: 32px;
     display: flex;
-    padding: 0 64px;
     align-items: center;
-    justify-content: space-between;
+    gap: 32px;
+    justify-content: center;
 }
 
 .game-header__timer {

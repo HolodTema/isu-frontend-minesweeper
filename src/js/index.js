@@ -392,6 +392,11 @@
         // потому что по умолчанию нажатия на стрелки или пробел может вызвать
         // скроллинг на странице. А нам скроллить нечего, у нас клавиши для управления
         // игрой
+
+        if (game.state === GameState.GAME_OVER || game.state === GameState.VICTORY) {
+            return;
+        }
+
         switch (e.key) {
             case 'ArrowUp':
                 e.preventDefault();
