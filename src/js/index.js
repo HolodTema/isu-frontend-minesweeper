@@ -286,37 +286,7 @@
         }
     }
 
-    function startTimer() {
-        const textTimer = document.querySelector('.game-header__timer');
-        textTimer.textContent = '00:00';
-        window.game.timerSeconds = 0;
 
-        window.game.timerCallbackId = setInterval(() => {
-            window.game.timerSeconds++;
-            const strMinutes = String(Math.floor(window.game.timerSeconds / 60)).padStart(2, '0');
-            const strSeconds = String(window.game.timerSeconds % 60).padStart(2, '0');
-            textTimer.textContent = `${strMinutes}:${strSeconds}`;
-        }, 1000);
-    }
-
-    function stopTimer() {
-        const callbackId = window.game.timerCallbackId
-        if (callbackId === null) {
-            return;
-        }
-        clearInterval(callbackId);
-        window.game.timerCallbackId = null;
-    }
-
-    function showTimer() {
-        const textTimer = document.querySelector('.game-header__timer');
-        textTimer.classList.add('game-header__timer--visible');
-    }
-
-    function hideTimer() {
-        const textTimer = document.querySelector('.game-header__timer');
-        textTimer.classList.remove('game-header__timer--visible');
-    }
 
     function showButtonNewGame() {
         const buttonNewGame = document.querySelector('.game-header__button-new-game');
@@ -328,53 +298,9 @@
         buttonNewGame.classList.remove('game-header__button-new-game--visible');
     }
 
-    // Вообще, я программирую Android Kotlin приложения, и там для состояний экрана
-    // часто используют enum или sealed-class. Я гуглил, как сделать enum
-    // в JavaScript - через Object.freeze()
-    // IDLE - игра ждет, пока пользователь нажмет кнопку new game
-    // IN_PROGRESS - игра идет, таймер идет
-    // VICTORY - то же, что и IDLE, но есть надпись "Victory"
-    // GAME_OVER - то же, что и IDLE, но есть надпись "Game Over"
-    const GameState = Object.freeze({
-        IDLE: 'idle',
-        IN_PROGRESS: 'in-progress',
-        VICTORY: 'victory',
-        GAME_OVER: 'game-over',
-    });
 
-    const CellType = Object.freeze({
-        EMPTY: 'empty',
-        BOMB: 'bomb',
-        N1: '1',
-        N2: '2',
-        N3: '3',
-        N4: '4',
-        N5: '5',
-        N6: '6',
-        N7: '7',
-        N8: '8',
-    });
 
-    const CellState = Object.freeze({
-        CLOSED: 'closed',
-        FLAG: 'flag',
-        OPENED: 'opened'
-    })
 
-    // сейчас я храню состояние игры как поля объекта window. Возможно, позже,
-    // переделаю на хранение в local storage
-    //
-    // объект состояния игры
-    window.game = {
-        state: GameState.IDLE,
-        field: buildFieldArrayFromDOM(),
-        amountBombs: 15,
-        amountOpenedCells: 0,
-        timerSeconds: 0,
-        timerCallbackId: null,
-        keyboardRowIndex: 0,
-        keyboardColumnIndex: 0
-    };
 
     const buttonNewGame = document.querySelector('.game-header__button-new-game');
     buttonNewGame.addEventListener('click', () => {
