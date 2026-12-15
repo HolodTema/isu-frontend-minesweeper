@@ -1,12 +1,12 @@
-import { CellType, CellState } from './const.js';
+import { CellType, CellState, GAME_FIELD_WIDTH, GAME_FIELD_HEIGHT } from './const.js';
 import { onCellClicked } from './turnHandlers.js';
 
 function generateFieldElements() {
     const gameField = document.querySelector('.game-field');
-    for (let i = 0; i < 12; ++i) {
+    for (let i = 0; i < GAME_FIELD_HEIGHT; ++i) {
         const gameFieldRow = document.createElement('DIV');
         gameFieldRow.classList.add('game-field__row');
-        for (let j = 0; j < 12; ++j) {
+        for (let j = 0; j < GAME_FIELD_WIDTH; ++j) {
             const gameFieldCell = document.createElement('DIV');
             gameFieldCell.classList.add('game-field__cell');
             gameFieldCell.dataset.state = 'closed';
