@@ -1,7 +1,24 @@
 import { CellType, CellState } from './const.js';
 import { onCellClicked } from './turnHandlers.js';
 
+function generateFieldElements() {
+    const gameField = document.querySelector('.game-field');
+    for (let i = 0; i < 12; ++i) {
+        const gameFieldRow = document.createElement('DIV');
+        gameFieldRow.classList.add('game-field__row');
+        for (let j = 0; j < 12; ++j) {
+            const gameFieldCell = document.createElement('DIV');
+            gameFieldCell.classList.add('game-field__cell');
+            gameFieldCell.dataset.state = 'closed';
+            gameFieldCell.dataset.type = 'empty';
+            gameFieldRow.appendChild(gameFieldCell);
+        }
+        gameField.appendChild(gameFieldRow);
+    }
+}
+
 export function buildFieldArrayFromDOM() {
+    generateFieldElements()
     const field = [];
     const listRows = document.querySelectorAll('.game-field__row');
 
