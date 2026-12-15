@@ -1,9 +1,9 @@
-import { CellType } from "./const";
+import { CellType, GAME_FIELD_HEIGHT, GAME_FIELD_WIDTH } from "./const";
 
 export function generateBombs(busyRowIndex, busyColumnIndex) {
     const cellCoords = [];
-    for (let i = 0; i < 12; ++i) {
-        for (let j = 0; j < 12; ++j) {
+    for (let i = 0; i < GAME_FIELD_HEIGHT; ++i) {
+        for (let j = 0; j < GAME_FIELD_WIDTH; ++j) {
             if (i === busyRowIndex && j === busyColumnIndex) {
                 continue;
             }
@@ -39,8 +39,8 @@ export function generateBombs(busyRowIndex, busyColumnIndex) {
         }
     }
 
-    for (let rowIndex = 0; rowIndex < 12; ++rowIndex) {
-        for (let columnIndex = 0; columnIndex < 12; ++columnIndex) {
+    for (let rowIndex = 0; rowIndex < GAME_FIELD_HEIGHT; ++rowIndex) {
+        for (let columnIndex = 0; columnIndex < GAME_FIELD_WIDTH; ++columnIndex) {
             const cell = game.field[rowIndex][columnIndex];
             if (cell.type !== CellType.BOMB) {
                 if (cell.amountNearBombs === 1) {

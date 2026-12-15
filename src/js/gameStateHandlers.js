@@ -1,4 +1,4 @@
-import { CellState, GameState, CellType } from './const.js';
+import {CellState, GameState, CellType, GAME_FIELD_HEIGHT, GAME_FIELD_WIDTH} from './const.js';
 import { hideTimer, showTimer, startTimer, stopTimer } from './timer.js';
 import { hideButtonNewGame, showButtonNewGame } from './buttonNewGame.js';
 import { setCellKeyboardFocus } from './gameField.js';
@@ -19,8 +19,8 @@ export function setGameStateVictory() {
     const textGameStatus = document.querySelector('.game-header__game-status');
     textGameStatus.textContent = 'Victory!';
 
-    for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
-        for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+    for (let rowIndex = 0; rowIndex < GAME_FIELD_HEIGHT; rowIndex++) {
+        for (let columnIndex = 0; columnIndex < GAME_FIELD_WIDTH; columnIndex++) {
             const cell = game.field[rowIndex][columnIndex];
             cell.state = CellState.OPENED;
             cell.element.dataset.state = CellState.OPENED;
@@ -35,8 +35,8 @@ export function setGameStateGameOver() {
     const textGameStatus = document.querySelector('.game-header__game-status');
     textGameStatus.textContent = 'Game Over!';
 
-    for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
-        for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+    for (let rowIndex = 0; rowIndex < GAME_FIELD_HEIGHT; rowIndex++) {
+        for (let columnIndex = 0; columnIndex < GAME_FIELD_WIDTH; columnIndex++) {
             const cell = game.field[rowIndex][columnIndex];
             cell.state = CellState.OPENED;
             cell.element.dataset.state = CellState.OPENED;
@@ -54,8 +54,8 @@ export function setGameStateIdle() {
     const textGameStatus = document.querySelector('.game-header__game-status');
     textGameStatus.textContent = 'Click to any cell to start the game!';
 
-    for (let rowIndex = 0; rowIndex < 12; rowIndex++) {
-        for (let columnIndex = 0; columnIndex < 12; columnIndex++) {
+    for (let rowIndex = 0; rowIndex < GAME_FIELD_HEIGHT; rowIndex++) {
+        for (let columnIndex = 0; columnIndex < GAME_FIELD_WIDTH; columnIndex++) {
             const cell = game.field[rowIndex][columnIndex];
             cell.type = CellType.EMPTY;
             cell.element.dataset.type = CellType.EMPTY;

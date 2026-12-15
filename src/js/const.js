@@ -1,3 +1,6 @@
+export const GAME_FIELD_WIDTH = 12;
+export const GAME_FIELD_HEIGHT = 12;
+
 // Вообще, я программирую Android Kotlin приложения, и там для состояний экрана
 // часто используют enum или sealed-class. Я гуглил, как сделать enum
 // в JavaScript - через Object.freeze()
